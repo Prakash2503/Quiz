@@ -1,0 +1,516 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Draw the Sword - A Coding Challenge</title>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .dragon-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            opacity: 0.6;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            padding: 20px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            z-index: 1;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .title {
+            color: #ff0000;
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff4d4d;
+            margin: 0 0 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #f0f0f0;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(26, 26, 26, 0.7);
+            border: 1px solid #ff0000;
+            color: #ffffff;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input[type="text"]::placeholder {
+            color: #bbbbbb;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+
+        .error-message {
+            color: #ff4d4d;
+            margin-bottom: 15px;
+            min-height: 20px;
+        }
+
+        .btn {
+            background-color: #ff0000;
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            text-transform: uppercase;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #cc0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+        }
+
+        .btn:disabled {
+            background-color: #5c0000;
+            cursor: not-allowed;
+        }
+
+        .team-title {
+            color: #ff0000;
+            text-shadow: 0 0 8px #ff0000;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #333;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 10px;
+            background-color: #ff0000;
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        #quiz-container {
+            text-align: left;
+            padding-right: 0;
+        }
+        
+        .question-block {
+            margin-bottom: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background-color: rgba(255, 0, 0, 0.2);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        #red-dust-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .dust-particle {
+            position: absolute;
+            background-color: #ff0000;
+            border-radius: 50%;
+            opacity: 0.7;
+            box-shadow: 0 0 5px #ff0000;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img src="./pngtree-chinese-dragon-traditional-spring-festival-red-illustration-png-image_13533991.png" alt="Dragon" class="dragon-bg">
+    <div class="container">
+        <!-- Registration Page -->
+        <div id="page-register" class="page active">
+            <header>
+                <h1 class="title">DRAW THE SWORD</h1>
+                <p class="subtitle">THINK SYNC CODE</p>
+            </header>
+            <form id="registration-form">
+                <div class="form-group">
+                    <input type="text" id="team-name" name="teamName" placeholder="Team Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="member-1" placeholder="Member 1 Name (Required)" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="member-2" placeholder="Member 2 Name (Optional)">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="member-3" placeholder="Member 3 Name (Optional)">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="college-name" name="collegeName" placeholder="College Name" required>
+                </div>
+                <p id="register-error" class="error-message"></p>
+                <button type="submit" class="btn">Begin Challenge</button>
+            </form>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="page-quiz" class="page">
+            <header>
+                <h2 id="quiz-team-name" class="team-title"></h2>
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+            </header>
+            <form id="quiz-form">
+                <div id="quiz-container">
+                    <!-- Questions will be dynamically inserted here -->
+                </div>
+                <button type="submit" class="btn">Prove Your Valor</button>
+            </form>
+        </div>
+
+        <!-- Thank You Page -->
+        <div id="page-thank-you" class="page">
+            <div id="red-dust-container"></div>
+            <h1 class="title">Challenge Completed!</h1>
+            <p id="thank-you-message" class="subtitle"></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+script.js
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // IMPORTANT: Make sure this is the correct URL from your latest deployment.
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxHw3UYmwl3rGB8VRKln3BKWzIyGT8Kr-SopUu-Ka1ymT7qwwv46FT4zzVstDvFQyK1Wg/exec';
+
+    const NUM_QUESTIONS_TO_ASK = 20;
+
+    // --- References to your new HTML elements ---
+    const pageRegister = document.getElementById('page-register');
+    const pageQuiz = document.getElementById('page-quiz');
+    const pageThankYou = document.getElementById('page-thank-you');
+    const registrationForm = document.getElementById('registration-form');
+    const quizForm = document.getElementById('quiz-form');
+    const quizContainer = document.getElementById('quiz-container');
+    const quizTeamName = document.getElementById('quiz-team-name');
+    const thankYouMessage = document.getElementById('thank-you-message');
+    const registerError = document.getElementById('register-error');
+    const progressBar = document.getElementById('progress-bar');
+    const redDustContainer = document.getElementById('red-dust-container');
+    const submitBtn = quizForm.querySelector('button[type="submit"]');
+
+    // Application state
+    const appState = {
+        teamDetails: null,
+        questions: []
+    };
+
+    // --- Function to switch between pages ---
+    function showPage(pageToShow) {
+        [pageRegister, pageQuiz, pageThankYou].forEach(page => {
+            page.classList.remove('active');
+        });
+        pageToShow.classList.add('active');
+    }
+
+    // --- Registration form logic ---
+    registrationForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const teamName = document.getElementById('team-name').value.trim();
+        const member1 = document.getElementById('member-1').value.trim(); // Using correct ID
+        const collegeName = document.getElementById('college-name').value.trim();
+
+        if (!teamName || !member1 || !collegeName) {
+            registerError.textContent = "Please fill in all required fields.";
+            return;
+        }
+        
+        registerError.textContent = "";
+        appState.teamDetails = {
+            teamName,
+            member1,
+            member2: document.getElementById('member-2').value.trim(), // Using correct ID
+            member3: document.getElementById('member-3').value.trim(), // Using correct ID
+            collegeName
+        };
+
+        await loadAndDisplayQuiz();
+    });
+
+    // --- Quiz submission logic ---
+    quizForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        let score = 0;
+        appState.questions.forEach((q, index) => {
+            const selectedOption = document.querySelector(`input[name="q_${index}"]:checked`);
+            if (selectedOption && selectedOption.value === q.answer) {
+                score++;
+            }
+        });
+
+        const submissionData = {
+            ...appState.teamDetails,
+            score,
+            totalQuestions: appState.questions.length
+        };
+
+        // Send data to your Google Script
+        fetch(WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            cache: 'no-cache',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(submissionData)
+        })
+        .then(() => {
+            thankYouMessage.textContent = `Your valor has been recorded, team "${appState.teamDetails.teamName}". Well done!`;
+            showPage(pageThankYou);
+            createRedDustEffect(); // This runs your cool dust effect
+        })
+        .catch((error) => {
+            console.error('Error:', error);
+            alert('Submission failed. Please check your internet connection and try again.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Prove Your Valor';
+        });
+    });
+
+    // --- Function to load questions and build the quiz page ---
+    async function loadAndDisplayQuiz() {
+        try {
+            const response = await fetch('questions.json');
+            if (!response.ok) throw new Error('Failed to load questions.json. Make sure the file exists.');
+            
+            let allQuestions = await response.json();
+            allQuestions.sort(() => 0.5 - Math.random());
+            appState.questions = allQuestions.slice(0, NUM_QUESTIONS_TO_ASK);
+
+            if (appState.questions.length === 0) {
+                alert("No questions could be loaded.");
+                return;
+            }
+
+            quizTeamName.textContent = `Team: ${appState.teamDetails.teamName}`;
+            quizContainer.innerHTML = ''; // Clear any old content
+
+            appState.questions.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'question-block';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'question-text';
+                questionText.textContent = `${index + 1}. ${q.question}`;
+                
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+
+                q.options.forEach((optionText, i) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `q_${index}`;
+                    radio.value = optionText;
+                    radio.id = `q${index}_opt${i}`;
+                    radio.required = true;
+
+                    const label = document.createElement('label');
+                    label.htmlFor = radio.id;
+                    label.textContent = ` ${optionText}`;
+                    
+                    optionDiv.append(radio, label);
+                    optionsContainer.appendChild(optionDiv);
+                });
+
+                questionBlock.append(questionText, optionsContainer);
+                quizContainer.appendChild(questionBlock);
+            });
+            
+            quizContainer.addEventListener('change', updateProgressBar);
+            showPage(pageQuiz);
+
+        } catch (error) {
+            console.error(error);
+            alert(error.message);
+        }
+    }
+
+    // --- This function makes your progress bar work ---
+    function updateProgressBar() {
+        const answeredQuestions = quizContainer.querySelectorAll('input[type="radio"]:checked').length;
+        const totalQuestions = appState.questions.length;
+        const progress = totalQuestions > 0 ? (answeredQuestions / totalQuestions) * 100 : 0;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    // --- This function makes your "red dust" animation work ---
+    function createRedDustEffect() {
+        for (let i = 0; i < 50; i++) {
+            const dust = document.createElement('div');
+            dust.className = 'dust-particle';
+            const size = Math.random() * 5 + 2;
+            dust.style.width = `${size}px`;
+            dust.style.height = `${size}px`;
+            dust.style.left = `${Math.random() * 100}%`;
+            dust.style.animationDuration = `${Math.random() * 5 + 3}s`;
+            dust.style.animationDelay = `${Math.random() * 5}s`;
+            redDustContainer.appendChild(dust);
+        }
+    }
+});
+
+
+google app script
+
+// This is the server-side script that runs on Google's servers.
+
+// IMPORTANT: Replace with the ID of your Google Spreadsheet.
+// You can find the ID in the URL of your sheet.
+const SPREADSHEET_ID = "1BpDmP7n-9bVbc39Je-nG1hshGInP_4SOcrgXT_j-nX8"; 
+
+// IMPORTANT: Make sure this name matches the tab name in your spreadsheet.
+const SHEET_NAME = "Submissions"; 
+
+/**
+ * This function runs when your web app receives a POST request.
+ * It's the entry point for your quiz data.
+ * @param {Object} e - The event parameter containing the POST data.
+ */
+function doPost(e) {
+  try {
+    // Open the spreadsheet by its ID and get the specific sheet by its name.
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
+
+    // Parse the incoming JSON data sent from the quiz form.
+    const submissionData = JSON.parse(e.postData.contents);
+
+    // If the sheet is completely empty (has 0 rows), add the header row first.
+    if (sheet.getLastRow() === 0) {
+      const headers = ["Timestamp", "Team Name", "Member 1", "Member 2", "Member 3", "College Name", "Score", "Total Questions"];
+      sheet.appendRow(headers);
+    }
+
+    // Create an array representing the new row to be inserted.
+    const newRow = [
+      new Date(), // Adds a server-side timestamp for when it was received.
+      submissionData.teamName,
+      submissionData.member1,
+      submissionData.member2,
+      submissionData.member3,
+      submissionData.collegeName,
+      submissionData.score,
+      submissionData.totalQuestions
+    ];
+    
+    // Append the new row of data to the bottom of the sheet.
+    sheet.appendRow(newRow);
+
+    // Return a success response. This is good practice but not strictly necessary
+    // when using 'no-cors' mode on the frontend.
+    return ContentService
+      .createTextOutput(JSON.stringify({ "status": "success", "data": JSON.stringify(submissionData) }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    // Log any errors to the Apps Script dashboard (under "Executions").
+    // This is crucial for debugging.
+    console.error("Error in doPost:", error);
+    
+    // Return an error response.
+    return ContentService
+      .createTextOutput(JSON.stringify({ "status": "error", "message": error.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
